@@ -1,7 +1,6 @@
 import * as core from '@actions/core'
 import * as fs from 'fs'
-import * as os from 'os'
-import * as path from 'path'
+import * as tmp from 'tmp'
 import {connectToGitHubMCP} from './mcp.js'
 import {simpleInference, mcpInference} from './inference.js'
 import {loadContentFromFileOrInput, buildInferenceRequest} from './helpers.js'
@@ -93,7 +92,7 @@ export async function run(): Promise<void> {
 
     core.setOutput('response', modelResponse || '')
 
-    const responseFilePath = path.join(tempDir(), RESPONSE_FILE)
+    const responseFilePath = tmp.tmpNameSync({postfix: `-${RESPONSE_FILE}`})
     core.setOutput('response-file', responseFilePath)
 
     if (modelResponse && modelResponse !== '') {
@@ -111,9 +110,4 @@ export async function run(): Promise<void> {
 
   // Force exit to prevent hanging on open connections
   process.exit(0)
-}
-
-function tempDir(): string {
-  const tempDirectory = process.env['RUNNER_TEMP'] || os.tmpdir()
-  return tempDirectory
 }
